@@ -53,11 +53,11 @@ export default function App() {
     catch (e) { setError(`Could not read ${file.name}: ${e instanceof Error ? e.message : e}`); }
   };
 
-  const run = () => {
+  const run = (nextState = state) => {
     setBusy(true);
     const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     w.onmessage = e => { setResult(e.data); setBusy(false); w.terminate(); };
-    w.postMessage(state);
+    w.postMessage(nextState);
   };
 
   const longest = Math.max(1, ...(result?.boards.map(b => b.length) ?? []));
@@ -70,13 +70,19 @@ export default function App() {
 
   const addPart = () => setState({ ...state, parts: [...parts, { name: 'Part', length: 500, width: 100, thickness: 22, qty: 1 }] });
   const species = [...new Set(catalogue.map(p => p.species))];
+  const switchSpecies = (nextSpecies: string) => {
+    if (nextSpecies === state.species) return;
+    const nextState = { ...state, species: nextSpecies };
+    setState(nextState);
+    if (valid) run(nextState);
+  };
 
   return <main className={cn('mx-auto max-w-7xl p-4 md:p-6', state.species)}>
     <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-semibold tracking-tight">Cut planner</h1>
       <div className="flex rounded-lg bg-muted p-1 print:hidden" role="group" aria-label="Wood">
         {species.map(s => <Button key={s} size="sm" variant={s === state.species ? 'default' : 'ghost'} aria-pressed={s === state.species}
-          className="capitalize" onClick={() => setState({ ...state, species: s })}>{s}</Button>)}
+          className="capitalize" onClick={() => switchSpecies(s)}>{s}</Button>)}
       </div>
     </header>
 
@@ -126,7 +132,7 @@ export default function App() {
         <CardContent className="grid gap-3">
           {(Object.keys(labels) as (keyof Settings)[]).map(k => <label key={k} className="grid gap-1">{labels[k]} (mm)
             <Input type="number" min="0" value={settings[k]} onChange={e => setState({ ...state, settings: { ...settings, [k]: Math.max(0, +e.target.value) } })} /></label>)}
-          <Button size="lg" disabled={!valid || busy} onClick={run}>{busy ? 'Finding boards…' : 'Find cheapest boards'}</Button>
+          <Button size="lg" disabled={!valid || busy} onClick={() => run()}>{busy ? 'Finding boards…' : 'Find cheapest boards'}</Button>
         </CardContent>
       </Card>
     </div>
