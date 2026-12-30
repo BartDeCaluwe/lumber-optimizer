@@ -23,7 +23,9 @@ const load = (): typeof sample => {
     return { ...sample, ...saved, settings: { ...sample.settings, ...saved?.settings } }; } catch { return sample; }
 };
 const labels = { kerf: 'Saw kerf', trim: 'Trim per board end', joint: 'Extra width per glued strip', flatten: 'Flattening allowance', maxLength: 'Max length for transport (0 = no limit)', shopMargin: 'Allowance at each shop-cut end' };
+const VAT_RATE = 0.21;
 const euro = (n: number) => n.toLocaleString('nl-BE', { style: 'currency', currency: 'EUR' });
+const euroExcludingVat = (n: number) => euro(n / (1 + VAT_RATE));
 
 export default function App() {
   const [state, setState] = useState(load);
@@ -133,7 +135,7 @@ export default function App() {
       {result.unplaced.length > 0 && <p role="alert" className="rounded-lg border border-destructive p-3 text-destructive">No stock or transport length fits: {result.unplaced.join(', ')}</p>}
       <Card>
         <CardHeader>
-          <CardTitle>Buy {result.boards.length} boards for {euro(result.cost)}</CardTitle>
+          <CardTitle>Buy {result.boards.length} boards for {euro(result.cost)} ({euroExcludingVat(result.cost)} excl. VAT)</CardTitle>
           <Button variant="outline" size="sm" className="print:hidden" onClick={() => window.print()}>Print cut list</Button>
         </CardHeader>
         <CardContent>
@@ -141,7 +143,7 @@ export default function App() {
           <ul className="grid gap-1">{[...list].map(([k, r]) => <li key={k} className="flex items-center gap-2">
             <input type="checkbox" aria-label="Bought" className="accent-primary" />
             {r.n} × <a className="underline underline-offset-2" href={r.url} target="_blank" rel="noreferrer">{k}</a>
-            <span className="ml-auto tabular-nums">{euro(r.n * r.price)}</span>
+            <span className="ml-auto tabular-nums">{euro(r.n * r.price)} ({euroExcludingVat(r.n * r.price)} excl. VAT)</span>
             {r.assumed && <span className="text-destructive">length not checked</span>}
           </li>)}</ul>
         </CardContent>
