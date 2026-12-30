@@ -138,15 +138,15 @@ export default function App() {
     </div>
 
     {result && <div className="mt-4 grid gap-4">
-      {result.unplaced.length > 0 && <p role="alert" className="rounded-lg border border-destructive p-3 text-destructive">No stock or transport length fits: {result.unplaced.join(', ')}</p>}
-      <Card>
+      {result.unplaced.length > 0 && <p role="alert" className="print-fragment rounded-lg border border-destructive p-3 text-destructive">No stock or transport length fits: {result.unplaced.join(', ')}</p>}
+      <Card className="print-fragment">
         <CardHeader>
           <CardTitle>Buy {result.boards.length} boards for {euro(result.cost)} ({euroExcludingVat(result.cost)} excl. VAT)</CardTitle>
           <Button variant="outline" size="sm" className="print:hidden" onClick={() => window.print()}>Print cut list</Button>
         </CardHeader>
         <CardContent>
           <p className="mb-2 hidden print:block">{state.species}, {new Date().toLocaleDateString('nl-BE')}. All sizes in mm. Saw kerf {settings.kerf}, trim {settings.trim} per board end.</p>
-          <ul className="grid gap-1">{[...list].map(([k, r]) => <li key={k} className="flex items-center gap-2">
+          <ul className="grid gap-1">{[...list].map(([k, r]) => <li key={k} className="print-fragment flex items-center gap-2">
             <input type="checkbox" aria-label="Bought" className="accent-primary" />
             {r.n} × <a className="underline underline-offset-2" href={r.url} target="_blank" rel="noreferrer">{k}</a>
             <span className="ml-auto tabular-nums">{euro(r.n * r.price)} ({euroExcludingVat(r.n * r.price)} excl. VAT)</span>
@@ -155,16 +155,16 @@ export default function App() {
         </CardContent>
       </Card>
 
-      {result.boards.some(b => b.cuts.length > 0) && <Card className="break-inside-avoid">
+      {result.boards.some(b => b.cuts.length > 0) && <Card className="print-fragment">
         <CardHeader><CardTitle>Ask the shop to cut</CardTitle></CardHeader>
         <CardContent>
           <ul className="grid gap-1 tabular-nums">{result.boards.map((b, i) => b.cuts.length > 0 &&
-            <li key={i}>Board {i + 1} ({b.product.thickness} × {b.product.width} × {b.length}): {sections(b).slice(0, -1).join(' + ')} mm, rest about {sections(b).at(-1)} mm</li>)}</ul>
+            <li key={i} className="print-fragment">Board {i + 1} ({b.product.thickness} × {b.product.width} × {b.length}): {sections(b).slice(0, -1).join(' + ')} mm, rest about {sections(b).at(-1)} mm</li>)}</ul>
           <p className="mt-2 text-muted-foreground">Cut in this order from the same end of the plank. The rest is whatever remains.</p>
         </CardContent>
       </Card>}
 
-      {result.boards.map((b, i) => <Card key={`${result.cost}-${i}`} className="break-inside-avoid">
+      {result.boards.map((b, i) => <Card key={`${result.cost}-${i}`} className="print-fragment">
         <CardHeader><CardTitle>Board {i + 1}</CardTitle><span className="text-muted-foreground">{b.product.thickness} × {b.product.width} × {b.length} mm</span></CardHeader>
         <CardContent className="grid gap-3">
           <svg className="block" style={{ width: `${b.length / longest * 100}%` }} viewBox={`0 0 ${b.length} ${b.product.width}`}>
@@ -176,8 +176,8 @@ export default function App() {
             {b.cuts.map(x => <line key={x} x1={x} x2={x} y1={0} y2={b.product.width} className="stroke-red-600" strokeWidth={3} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />)}
           </svg>
           <Table>
-            <thead><TableRow><TableHead>No.</TableHead><TableHead>Piece</TableHead><TableHead>Cut length × width</TableHead><TableHead>Finished thickness</TableHead><TableHead>Done</TableHead></TableRow></thead>
-            <tbody>{b.placed.map((p, j) => <TableRow key={j}>
+            <thead><TableRow className="print-fragment"><TableHead>No.</TableHead><TableHead>Piece</TableHead><TableHead>Cut length × width</TableHead><TableHead>Finished thickness</TableHead><TableHead>Done</TableHead></TableRow></thead>
+            <tbody>{b.placed.map((p, j) => <TableRow key={j} className="print-fragment">
               <TableCell>{j + 1}</TableCell><TableCell>{p.label}</TableCell><TableCell>{p.l} × {p.w}</TableCell><TableCell>{p.t}</TableCell>
               <TableCell><input type="checkbox" aria-label="Cut" className="accent-primary" /></TableCell>
             </TableRow>)}</tbody>

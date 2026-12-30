@@ -17,4 +17,5 @@ body { @apply bg-background text-foreground text-sm antialiased; }
   :root { color-scheme: light; --background: #fff; --foreground: #000; --card: #fff; --muted: #fff; --muted-foreground: #333; --border: #999; }
   .walnut, .oak { --wood: #bbb; --piece: #fff; }
   body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .print-fragment { break-inside: avoid-page; page-break-inside: avoid; }
 }
