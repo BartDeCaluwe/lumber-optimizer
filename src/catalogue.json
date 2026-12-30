@@ -1,0 +1,474 @@
+[
+  {
+    "species": "walnut",
+    "thickness": 45,
+    "width": 95,
+    "url": "https://www.houtshop.be/nl/hout/notelaar-amerikaans-superprime-geschaafd-45x95mm",
+    "lengths": [
+      {
+        "length": 2750,
+        "price": 170.23
+      }
+    ]
+  },
+  {
+    "species": "walnut",
+    "thickness": 22,
+    "width": 120,
+    "url": "https://www.houtshop.be/nl/hout/notelaar-amerikaans-superprime-geschaafd-22x120mm",
+    "lengths": [
+      {
+        "length": 3350,
+        "price": 123.11
+      },
+      {
+        "length": 3650,
+        "price": 134.14
+      }
+    ]
+  },
+  {
+    "species": "walnut",
+    "thickness": 22,
+    "width": 145,
+    "url": "https://www.houtshop.be/nl/hout/notelaar-amerikaans-superprime-geschaafd-22x145mm",
+    "lengths": [
+      {
+        "length": 2150,
+        "price": 87.29
+      },
+      {
+        "length": 2450,
+        "price": 99.47
+      },
+      {
+        "length": 3350,
+        "price": 136.01
+      },
+      {
+        "length": 3650,
+        "price": 148.19
+      }
+    ]
+  },
+  {
+    "species": "walnut",
+    "thickness": 45,
+    "width": 145,
+    "url": "https://www.houtshop.be/nl/hout/notelaar-amerikaans-superprime-geschaafd-45x145mm",
+    "lengths": [
+      {
+        "length": 2750,
+        "price": 250.8
+      }
+    ]
+  },
+  {
+    "species": "walnut",
+    "thickness": 45,
+    "width": 190,
+    "url": "https://www.houtshop.be/nl/hout/notelaar-amerikaans-superprime-geschaafd-45x190mm",
+    "lengths": [
+      {
+        "length": 2750,
+        "price": 323.68
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 21,
+    "width": 95,
+    "url": "https://www.houtshop.be/nl/hout/eik-prime-geschaafd-kd-21x95mm",
+    "lengths": [
+      {
+        "length": 2500,
+        "price": 61
+      },
+      {
+        "length": 2700,
+        "price": 65.88
+      },
+      {
+        "length": 3200,
+        "price": 78.08
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 21,
+    "width": 120,
+    "url": "https://www.houtshop.be/nl/hout/eik-prime-geschaafd-kd-21x120mm",
+    "lengths": [
+      {
+        "length": 2200,
+        "price": 67.76
+      },
+      {
+        "length": 2300,
+        "price": 70.84
+      },
+      {
+        "length": 2500,
+        "price": 77
+      },
+      {
+        "length": 2600,
+        "price": 80.08
+      },
+      {
+        "length": 2800,
+        "price": 86.24
+      },
+      {
+        "length": 2900,
+        "price": 89.32
+      },
+      {
+        "length": 3700,
+        "price": 113.96
+      },
+      {
+        "length": 3900,
+        "price": 120.12
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 21,
+    "width": 142,
+    "url": "https://www.houtshop.be/nl/hout/eik-prime-geschaafd-kd-21x142mm",
+    "lengths": [
+      {
+        "length": 2200,
+        "price": 80.19
+      },
+      {
+        "length": 2300,
+        "price": 83.84
+      },
+      {
+        "length": 2500,
+        "price": 91.13
+      },
+      {
+        "length": 2600,
+        "price": 94.77
+      },
+      {
+        "length": 2700,
+        "price": 98.42
+      },
+      {
+        "length": 2800,
+        "price": 102.06
+      },
+      {
+        "length": 3650,
+        "price": 133.04
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 21,
+    "width": 190,
+    "url": "https://www.houtshop.be/nl/hout/eik-prime-geschaafd-kd-21x190mm",
+    "lengths": [
+      {
+        "length": 2300,
+        "price": 92.58
+      },
+      {
+        "length": 2500,
+        "price": 100.63
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 32,
+    "width": 45,
+    "url": "https://www.houtshop.be/nl/hout/eik-prime-geschaafd-kd-32x45mm",
+    "lengths": [
+      {
+        "length": 2200,
+        "price": 41.25
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 32,
+    "width": 120,
+    "url": "https://www.houtshop.be/nl/hout/eik-prime-geschaafd-kd-32x120mm",
+    "lengths": [
+      {
+        "length": 2150,
+        "price": 78.15
+      },
+      {
+        "length": 2200,
+        "price": 79.97
+      },
+      {
+        "length": 2600,
+        "price": 94.51
+      },
+      {
+        "length": 2700,
+        "price": 98.15
+      },
+      {
+        "length": 3300,
+        "price": 119.96
+      },
+      {
+        "length": 3400,
+        "price": 123.59
+      },
+      {
+        "length": 3950,
+        "price": 143.58
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 32,
+    "width": 145,
+    "url": "https://www.houtshop.be/nl/hout/eik-prime-geschaafd-kd-32x145mm",
+    "lengths": [
+      {
+        "length": 2200,
+        "price": 87.67
+      },
+      {
+        "length": 3300,
+        "price": 131.51
+      },
+      {
+        "length": 3400,
+        "price": 135.49
+      },
+      {
+        "length": 3950,
+        "price": 157.41
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 32,
+    "width": 190,
+    "url": "https://www.houtshop.be/nl/hout/eik-prime-geschaafd-kd-32x190mm",
+    "lengths": [
+      {
+        "length": 2300,
+        "price": 113.62
+      },
+      {
+        "length": 2500,
+        "price": 123.5
+      },
+      {
+        "length": 3000,
+        "price": 148.2
+      },
+      {
+        "length": 3300,
+        "price": 163.02
+      },
+      {
+        "length": 3400,
+        "price": 167.96
+      },
+      {
+        "length": 3500,
+        "price": 172.9
+      },
+      {
+        "length": 3700,
+        "price": 182.78
+      },
+      {
+        "length": 3900,
+        "price": 192.66
+      },
+      {
+        "length": 3950,
+        "price": 195.13
+      },
+      {
+        "length": 4000,
+        "price": 197.6
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 42,
+    "width": 95,
+    "url": "https://www.houtshop.be/nl/hout/eik-prime-geschaafd-kd-42x95mm",
+    "lengths": [
+      {
+        "length": 2800,
+        "price": 98.42
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 42,
+    "width": 120,
+    "url": "https://www.houtshop.be/nl/hout/eik-prime-geschaafd-kd-42x120mm",
+    "lengths": [
+      {
+        "length": 2700,
+        "price": 111.92
+      },
+      {
+        "length": 2800,
+        "price": 116.06
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 42,
+    "width": 145,
+    "url": "https://www.houtshop.be/nl/hout/eik-prime-geschaafd-kd-42x145mm",
+    "lengths": [
+      {
+        "length": 2700,
+        "price": 129.6
+      },
+      {
+        "length": 2800,
+        "price": 134.4
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 140,
+    "width": 140,
+    "url": "https://www.houtshop.be/nl/hout/eiken-balk-geschaafd-qpa-140x140mm-2500mm",
+    "lengths": [
+      {
+        "length": 2500,
+        "price": 148.3
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 140,
+    "width": 140,
+    "url": "https://www.houtshop.be/nl/hout/eiken-balk-geschaafd-qpa-140x140mm-3000mm",
+    "lengths": [
+      {
+        "length": 3000,
+        "price": 175.2
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 140,
+    "width": 140,
+    "url": "https://www.houtshop.be/nl/hout/eiken-balk-geschaafd-qpa-140x140mm-4000mm",
+    "lengths": [
+      {
+        "length": 4000,
+        "price": 242.6
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 140,
+    "width": 140,
+    "url": "https://www.houtshop.be/nl/hout/eiken-balk-geschaafd-qpa-140x140mm-5000mm",
+    "lengths": [
+      {
+        "length": 5000,
+        "price": 331.5
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 190,
+    "width": 190,
+    "url": "https://www.houtshop.be/nl/hout/eiken-balk-geschaafd-qpa-190x190mm-2500mm",
+    "lengths": [
+      {
+        "length": 2500,
+        "price": 259.55
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 190,
+    "width": 190,
+    "url": "https://www.houtshop.be/nl/hout/eiken-balk-geschaafd-qpa-190x190mm-3000mm",
+    "lengths": [
+      {
+        "length": 3000,
+        "price": 311.45
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 190,
+    "width": 190,
+    "url": "https://www.houtshop.be/nl/hout/eiken-balk-geschaafd-qpa-190x190mm-4000mm",
+    "lengths": [
+      {
+        "length": 4000,
+        "price": 431.25
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 190,
+    "width": 190,
+    "url": "https://www.houtshop.be/nl/hout/eiken-balk-geschaafd-qpa-190x190mm-5000mm",
+    "lengths": [
+      {
+        "length": 5000,
+        "price": 583
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 90,
+    "width": 140,
+    "url": "https://www.houtshop.be/nl/hout/eiken-balk-geschaafd-90x140mm-3000mm",
+    "lengths": [
+      {
+        "length": 3000,
+        "price": 117.55
+      }
+    ]
+  },
+  {
+    "species": "oak",
+    "thickness": 90,
+    "width": 140,
+    "url": "https://www.houtshop.be/nl/hout/eiken-balk-geschaafd-90x140mm-4000mm",
+    "lengths": [
+      {
+        "length": 4000,
+        "price": 180.75
+      }
+    ]
+  }
+]
