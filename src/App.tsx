@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { catalogue } from './catalogue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Table, TableCell, TableHead, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import type { Option } from './simulate';
 import Preview, { type Body } from './Preview';
 import { readStep } from './step';
 import type { Part, Result, Settings } from './optimizer';
@@ -29,12 +30,14 @@ const euroExcludingVat = (n: number) => euro(n / (1 + VAT_RATE));
 
 export default function App() {
   const [state, setState] = useState(load);
-  const [result, setResult] = useState<Result>();
+  // Options belong to the input they were computed for, so edits hide stale ones
+  const [simulation, setSimulation] = useState<{ input: typeof state; options: Option[] }>();
+  const [tab, setTab] = useState('Cheapest');
+  const worker = useRef<Worker>(null);
   const [busy, setBusy] = useState(false);
   const { parts, settings } = state;
   useEffect(() => {
     try { localStorage.setItem('cut-planner', JSON.stringify(state)); } catch { /* storage unavailable */ }
-    setResult(undefined);
   }, [state]);
 
   const edit = (i: number, patch: Partial<Part>) =>
@@ -54,11 +57,25 @@ export default function App() {
   };
 
   const run = (nextState = state) => {
-    setBusy(true);
+    worker.current?.terminate();
     const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = e => { setResult(e.data); setBusy(false); w.terminate(); };
+    worker.current = w;
+    setBusy(true);
+    setTab('Cheapest');
+    setSimulation({ input: nextState, options: [] });
+    w.onmessage = e => {
+      setSimulation({ input: nextState, options: e.data.options });
+      if (e.data.done) { setBusy(false); w.terminate(); }
+    };
+    w.onerror = () => { setBusy(false); setError('The calculation failed. See the browser console.'); };
     w.postMessage(nextState);
   };
+
+  const current = simulation?.input === state;
+  const options = current ? simulation.options : [];
+  const active = options.find(o => o.label === tab) ?? options[0];
+  const result = active?.result;
+  const running = busy && current;
 
   const longest = Math.max(1, ...(result?.boards.map(b => b.length) ?? []));
   const list = new Map<string, { n: number; price: number; url: string; assumed?: boolean }>();
@@ -132,20 +149,27 @@ export default function App() {
         <CardContent className="grid gap-3">
           {(Object.keys(labels) as (keyof Settings)[]).map(k => <label key={k} className="grid gap-1">{labels[k]} (mm)
             <Input type="number" min="0" value={settings[k]} onChange={e => setState({ ...state, settings: { ...settings, [k]: Math.max(0, +e.target.value) } })} /></label>)}
-          <Button size="lg" disabled={!valid || busy} onClick={() => run()}>{busy ? 'Finding boards…' : 'Find cheapest boards'}</Button>
+          <Button size="lg" disabled={!valid || running} onClick={() => run()}>{running ? 'Comparing sizes…' : 'Find cheapest boards'}</Button>
         </CardContent>
       </Card>
     </div>
 
     {result && <div className="mt-4 grid gap-4">
+      <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1 print:hidden" role="tablist" aria-label="Layout options">
+        {options.map(o => <Button key={o.label} role="tab" size="sm" aria-selected={o === active}
+          variant={o === active ? 'default' : 'ghost'} onClick={() => setTab(o.label)}>
+          {o.label} · {euro(o.result.cost)}{o.result.unplaced.length > 0 && ' (incomplete)'}
+        </Button>)}
+        {running && <span className="self-center px-3 text-muted-foreground">Comparing sizes…</span>}
+      </div>
       {result.unplaced.length > 0 && <p role="alert" className="print-fragment rounded-lg border border-destructive p-3 text-destructive">No stock or transport length fits: {result.unplaced.join(', ')}</p>}
-      <Card className="print-fragment">
+      <Card key={active.label} className="print-fragment">
         <CardHeader>
           <CardTitle>Buy {result.boards.length} boards for {euro(result.cost)} ({euroExcludingVat(result.cost)} excl. VAT)</CardTitle>
           <Button variant="outline" size="sm" className="print:hidden" onClick={() => window.print()}>Print cut list</Button>
         </CardHeader>
         <CardContent>
-          <p className="mb-2 hidden print:block">{state.species}, {new Date().toLocaleDateString('nl-BE')}. All sizes in mm. Saw kerf {settings.kerf}, trim {settings.trim} per board end.</p>
+          <p className="mb-2 hidden print:block">{state.species}, {active.label}, {new Date().toLocaleDateString('nl-BE')}. All sizes in mm. Saw kerf {settings.kerf}, trim {settings.trim} per board end.</p>
           <ul className="grid gap-1">{[...list].map(([k, r]) => <li key={k} className="print-fragment flex items-center gap-2">
             <input type="checkbox" aria-label="Bought" className="accent-primary" />
             {r.n} × <a className="underline underline-offset-2" href={r.url} target="_blank" rel="noreferrer">{k}</a>
@@ -164,7 +188,7 @@ export default function App() {
         </CardContent>
       </Card>}
 
-      {result.boards.map((b, i) => <Card key={`${result.cost}-${i}`} className="print-fragment">
+      {result.boards.map((b, i) => <Card key={`${active.label}-${result.cost}-${i}`} className="print-fragment">
         <CardHeader><CardTitle>Board {i + 1}</CardTitle><span className="text-muted-foreground">{b.product.thickness} × {b.product.width} × {b.length} mm</span></CardHeader>
         <CardContent className="grid gap-3">
           <svg className="block" style={{ width: `${b.length / longest * 100}%` }} viewBox={`0 0 ${b.length} ${b.product.width}`}>

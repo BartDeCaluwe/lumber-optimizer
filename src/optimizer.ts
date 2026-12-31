@@ -13,7 +13,15 @@ const limit = (s: Settings) => s.maxLength || Infinity; // 0 = no limit
 const down5 = (n: number) => Math.floor(n / 5) * 5;
 const up5 = (n: number) => Math.ceil(n / 5) * 5;
 
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+// Seeded generator (mulberry32): same input, same layouts
+let seed = 1;
+function random() {
+  let t = (seed = (seed + 0x6d2b79f5) | 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const pick = <T,>(a: T[]) => a[Math.floor(random() * a.length)];
 
 function toPieces(parts: Part[], stock: Stock[], s: Settings): Piece[] {
   return parts.flatMap(p => Array.from({ length: p.qty }, (_, i) => {
@@ -84,11 +92,11 @@ function place(boards: Open[], p: Piece, s: Settings, ripFirst: boolean, lengths
 }
 
 function attempt(pieces: Piece[], stock: Stock[], s: Settings): Result {
-  const noise = Math.random() * 0.6;
+  const noise = random() * 0.6;
   const key = pick([(p: Piece) => p.l * p.w, (p: Piece) => p.l, (p: Piece) => p.w]);
-  const order = pieces.map(p => ({ p, k: key(p) * (1 + Math.random() * noise) }))
+  const order = pieces.map(p => ({ p, k: key(p) * (1 + random() * noise) }))
     .sort((a, b) => b.p.minT - a.p.minT || b.k - a.k);
-  const ripFirst = Math.random() < 0.5;
+  const ripFirst = random() < 0.5;
   const mode = pick(['price', 'area', 'random']);
   const boards: Open[] = [], unplaced: string[] = [];
   const lengths = pieces.map(p => p.l);
@@ -119,15 +127,31 @@ function attempt(pieces: Piece[], stock: Stock[], s: Settings): Result {
   return { boards: done, unplaced, cost: done.reduce((t, b) => t + b.price, 0) };
 }
 
-export function optimize(parts: Part[], products: Product[], s: Settings, ms = 1500): Result {
+// Longest full-width piece left over, between shop cuts
+const offcut = (r: Result, kerf: number) => Math.max(0, ...r.boards.flatMap(b =>
+  [...b.cuts, b.length].map((end, i) => {
+    const start = i ? b.cuts[i - 1] + kerf : 0;
+    const used = b.placed.filter(p => p.x >= start && p.x < end).map(p => p.x + p.l + kerf);
+    return end - Math.max(start, ...used);
+  })));
+
+export const comparePrice = (a: Result, b: Result) =>
+  a.unplaced.length - b.unplaced.length || (Math.abs(a.cost - b.cost) > 0.001 ? a.cost - b.cost : 0);
+const cutCount = (r: Result) => r.boards.reduce((n, b) => n + b.cuts.length, 0);
+/** Negative if a is better: price, then fewer shop cuts, then the longer offcut. */
+export const compare = (a: Result, b: Result, kerf: number) =>
+  comparePrice(a, b) || cutCount(a) - cutCount(b) || offcut(b, kerf) - offcut(a, kerf);
+
+export function optimize(parts: Part[], products: Product[], s: Settings, attempts?: number): Result {
   const stock = products.flatMap(product => product.lengths.map(l => ({ product, ...l })));
-  const end = Date.now() + ms;
-  let best: Result | undefined;
-  const score = (r: Result) => r.cost + 0.001 * r.boards.reduce((n, b) => n + b.cuts.length, 0);
-  do {
+  // A fixed count, not a time limit; bigger projects get fewer so they stay quick
+  const count = parts.reduce((n, p) => n + p.qty, 0);
+  const total = attempts ?? Math.max(500, Math.min(20000, Math.round(200000 / count)));
+  seed = 1;
+  let best = attempt(toPieces(parts, stock, s), stock, s);
+  for (let i = 1; i < total; i++) {
     const r = attempt(toPieces(parts, stock, s), stock, s);
-    if (!best || r.unplaced.length < best.unplaced.length ||
-      (r.unplaced.length === best.unplaced.length && score(r) < score(best) - 0.0001)) best = r;
-  } while (Date.now() < end);
+    if (compare(r, best, s.kerf) < 0) best = r;
+  }
   return best;
 }
