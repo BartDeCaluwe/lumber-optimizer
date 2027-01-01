@@ -31,7 +31,7 @@ export default function App() {
   const [simulation, setSimulation] = useState<{ input: typeof state; options: Option[] }>();
   const [tab, setTab] = useState('');
   const [expanded, setExpanded] = useState<string[]>([]);
-  const worker = useRef<Worker>(null);
+  const worker = useRef<Worker | null>(null);
   const [busy, setBusy] = useState(false);
   const { parts, settings } = state;
   useEffect(() => {
