@@ -1,5 +1,5 @@
 import type { Product } from './catalogue';
-export type Part = { name: string; length: number; width: number; thickness: number; qty: number; note?: string; body?: number };
+export type Part = { name: string; length: number; width: number; thickness: number; qty: number; note?: string; body?: number; file?: string };
 export type Settings = { kerf: number; trim: number; joint: number; flatten: number; maxLength: number; shopMargin: number; roughPlaning: number; roughEdge: number };
 export type Piece = { label: string; l: number; w: number; minT: number; t: number };
 export type Stock = { product: Product; length: number; price: number };

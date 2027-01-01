@@ -51,11 +51,34 @@ export default function App() {
   const [error, setError] = useState('');
   const [bodies, setBodies] = useState<Body[]>([]);
   const [selected, setSelected] = useState<number>();
-  const importStep = async (file?: File) => {
-    if (!file) return;
+  // Ids stay unique across imports, including parts restored after a reload
+  const nextBody = useRef(1 + Math.max(-1, ...state.parts.map(p => p.body ?? -1)));
+  const importStep = async (files: File[]) => {
     setError('');
-    try { const imported = await readStep(file); setState(s => ({ ...s, parts: imported.parts })); setBodies(imported.bodies); setSelected(undefined); }
-    catch (e) { setError(`Could not read ${file.name}: ${e instanceof Error ? e.message : e}`); }
+    for (const file of files) {
+      try {
+        const imported = await readStep(file);
+        const first = nextBody.current;
+        nextBody.current += imported.bodies.length;
+        const stem = file.name.replace(/\.(step|stp)$/i, '');
+        const added = imported.parts.map((p, i) => ({ ...p, name: `${stem} ${i + 1}`, file: file.name, body: first + i }));
+        const meshes = imported.bodies.map((b, i) => ({ ...b, id: first + i, file: file.name }));
+        // A file with the same name replaces its earlier import; the untouched sample is dropped
+        setBodies(old => [...old.filter(b => b.file !== file.name), ...meshes]);
+        setState(s => ({ ...s, parts: [
+          ...(JSON.stringify(s.parts) === JSON.stringify(sample.parts) ? [] : s.parts.filter(p => p.file !== file.name)),
+          ...added,
+        ] }));
+      } catch (e) {
+        setError(old => `${old} Could not read ${file.name}: ${e instanceof Error ? e.message : e}`);
+      }
+    }
+  };
+  const files = [...new Set(parts.flatMap(p => p.file ? [p.file] : []))];
+  const removeFile = (file: string) => {
+    setState({ ...state, parts: parts.filter(p => p.file !== file) });
+    setBodies(bodies.filter(b => b.file !== file));
+    setSelected(undefined);
   };
 
   const run = (nextState = state) => {
@@ -117,24 +140,31 @@ export default function App() {
 
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] print:hidden">
       <div className="grid min-w-0 grid-cols-1 gap-4">
-        <Card onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); importStep(e.dataTransfer.files[0]); }}>
+        <Card onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); importStep(Array.from(e.dataTransfer.files)); }}>
           <CardHeader>
             <CardTitle>Model</CardTitle>
             <label className="cursor-pointer rounded-md border border-input px-3 py-1.5 font-medium hover:bg-muted focus-within:ring-2 focus-within:ring-ring">
-              Import STEP
-              <input type="file" accept=".step,.stp" className="sr-only" onChange={e => { importStep(e.target.files?.[0]); e.target.value = ''; }} />
+              Add STEP files
+              <input type="file" multiple accept=".step,.stp" className="sr-only" onChange={e => { importStep(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
             </label>
           </CardHeader>
           <CardContent>
             {error && <p role="alert" className="mb-2 text-destructive">{error}</p>}
+            {files.length > 0 && <ul className="mb-2 flex flex-wrap gap-2">{files.map(file => <li key={file} className="flex items-center gap-1 rounded-md bg-muted pl-3">
+              <span className="break-all">{file}</span>
+              <Button variant="ghost" size="sm" aria-label={`Remove ${file}`} onClick={() => removeFile(file)}>✕</Button>
+            </li>)}</ul>}
             {bodies.length > 0
               ? <div className="rounded-lg bg-muted"><Preview bodies={bodies} selected={selected} onSelect={setSelected} /></div>
-              : <p className="rounded-lg border-2 border-dashed border-border py-12 text-center text-muted-foreground">Drop a STEP file here to fill the parts list</p>}
+              : <p className="rounded-lg border-2 border-dashed border-border py-12 text-center text-muted-foreground">Drop one or more STEP files here to fill the parts list</p>}
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>Parts</CardTitle><Button variant="outline" size="sm" onClick={addPart}>Add part</Button></CardHeader>
+          <CardHeader><CardTitle>Parts</CardTitle><div className="flex gap-2">
+            <Button variant="ghost" size="sm" onClick={() => { setState({ ...state, parts: [] }); setBodies([]); setSelected(undefined); }}>Clear all</Button>
+            <Button variant="outline" size="sm" onClick={addPart}>Add part</Button>
+          </div></CardHeader>
           <CardContent>
             <Table className="max-md:block">
               <thead className="max-md:hidden"><TableRow><TableHead>Name</TableHead><TableHead>Length</TableHead><TableHead>Width</TableHead><TableHead>Thickness</TableHead><TableHead>Qty</TableHead><TableHead /></TableRow></thead>

@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-export type Body = { positions: number[]; indices: number[] };
+export type RawBody = { positions: number[]; indices: number[] };
+export type Body = RawBody & { id: number; file: string };
 const color = (on: boolean) => on ? 0xe8a33d : 0x8d8278;
 
 export default function Preview({ bodies, selected, onSelect }: { bodies: Body[]; selected?: number; onSelect: (i?: number) => void }) {
@@ -20,16 +21,27 @@ export default function Preview({ bodies, selected, onSelect }: { bodies: Body[]
     const scene = new THREE.Scene();
     scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 2.5));
 
-    meshes.current = bodies.map((b, i) => {
+    meshes.current = bodies.map(b => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(b.positions, 3));
       g.setIndex(b.indices);
       const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: color(false), flatShading: true }));
-      mesh.userData.body = i;
+      mesh.userData.body = b.id;
       mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), new THREE.LineBasicMaterial({ color: 0x222222 })));
       scene.add(mesh);
       return mesh;
     });
+
+    // Models share an origin, so line the files up next to each other
+    let next = 0;
+    for (const file of new Set(bodies.map(b => b.file))) {
+      const group = meshes.current.filter((_, i) => bodies[i].file === file);
+      const bounds = new THREE.Box3();
+      group.forEach(m => bounds.expandByObject(m));
+      const shift = next - bounds.min.x;
+      group.forEach(m => { m.position.x = shift; });
+      next += (bounds.max.x - bounds.min.x) * 1.15;
+    }
 
     // Frame the whole model, with Z pointing up
     const box = new THREE.Box3().setFromObject(scene);
@@ -72,7 +84,7 @@ export default function Preview({ bodies, selected, onSelect }: { bodies: Body[]
   }, [bodies]);
 
   useEffect(() => {
-    meshes.current.forEach((m, i) => m.material.color.set(color(i === selected)));
+    meshes.current.forEach(m => m.material.color.set(color(m.userData.body === selected)));
     host.current?.querySelector('canvas')?.dispatchEvent(new Event('redraw'));
   }, [selected, bodies]);
 
