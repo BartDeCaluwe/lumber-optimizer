@@ -13,16 +13,12 @@ import type { Part, Result, Settings } from './optimizer';
 const sample = {
   skipShops: [] as string[],
   species: 'walnut',
-  parts: [
-    { name: 'Top', length: 600, width: 400, thickness: 20, qty: 1 },
-    { name: 'Leg', length: 500, width: 45, thickness: 45, qty: 4 },
-    { name: 'Apron', length: 450, width: 70, thickness: 22, qty: 4 },
-  ] as Part[],
+  parts: [] as Part[],
   settings: { kerf: 3, trim: 20, joint: 3, flatten: 2, maxLength: 2000, shopMargin: 10, roughPlaning: 5, roughEdge: 5 } as Settings,
 };
 const load = (): typeof sample => {
   try { const saved = JSON.parse(localStorage.getItem('cut-planner')!);
-    return { ...sample, ...saved, settings: { ...sample.settings, ...saved?.settings } }; } catch { return sample; }
+    return { ...sample, ...saved, parts: [], settings: { ...sample.settings, ...saved?.settings } }; } catch { return sample; }
 };
 const labels = { kerf: 'Saw kerf', trim: 'Trim per board end', joint: 'Extra width per glued strip', flatten: 'Flattening allowance', maxLength: 'Max length for transport (0 = no limit)', shopMargin: 'Allowance at each shop-cut end', roughPlaning: 'Rough wood: lost to planing', roughEdge: 'Rough wood: lost to jointing edges' };
 const VAT_RATE = 0.21;
@@ -39,7 +35,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const { parts, settings } = state;
   useEffect(() => {
-    try { localStorage.setItem('cut-planner', JSON.stringify(state)); } catch { /* storage unavailable */ }
+    try { localStorage.setItem('cut-planner', JSON.stringify({ ...state, parts: [] })); } catch { /* storage unavailable */ }
   }, [state]);
 
   const edit = (i: number, patch: Partial<Part>) =>
@@ -51,8 +47,8 @@ export default function App() {
   const [error, setError] = useState('');
   const [bodies, setBodies] = useState<Body[]>([]);
   const [selected, setSelected] = useState<number>();
-  // Ids stay unique across imports, including parts restored after a reload
-  const nextBody = useRef(1 + Math.max(-1, ...state.parts.map(p => p.body ?? -1)));
+  // Ids stay unique across imports
+  const nextBody = useRef(0);
   const importStep = async (files: File[]) => {
     setError('');
     for (const file of files) {
@@ -63,10 +59,10 @@ export default function App() {
         const stem = file.name.replace(/\.(step|stp)$/i, '');
         const added = imported.parts.map((p, i) => ({ ...p, name: `${stem} ${i + 1}`, file: file.name, body: first + i }));
         const meshes = imported.bodies.map((b, i) => ({ ...b, id: first + i, file: file.name }));
-        // A file with the same name replaces its earlier import; the untouched sample is dropped
+        // A file with the same name replaces its earlier import
         setBodies(old => [...old.filter(b => b.file !== file.name), ...meshes]);
         setState(s => ({ ...s, parts: [
-          ...(JSON.stringify(s.parts) === JSON.stringify(sample.parts) ? [] : s.parts.filter(p => p.file !== file.name)),
+          ...s.parts.filter(p => p.file !== file.name),
           ...added,
         ] }));
       } catch (e) {
