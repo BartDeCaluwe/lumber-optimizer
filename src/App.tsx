@@ -14,13 +14,13 @@ const sample = {
   skipShops: [] as string[],
   species: 'walnut',
   parts: [] as Part[],
-  settings: { kerf: 3, trim: 20, joint: 3, flatten: 2, maxLength: 2000, shopMargin: 10, roughPlaning: 5, roughEdge: 5 } as Settings,
+  settings: { kerf: 3, trim: 20, joint: 3, flatten: 2, maxLength: 2000, shopMargin: 10, roughPlaning: 5, roughEdge: 5, layerMargin: 5 } as Settings,
 };
 const load = (): typeof sample => {
   try { const saved = JSON.parse(localStorage.getItem('cut-planner')!);
     return { ...sample, ...saved, parts: [], settings: { ...sample.settings, ...saved?.settings } }; } catch { return sample; }
 };
-const labels = { kerf: 'Saw kerf', trim: 'Trim per board end', joint: 'Extra width per glued strip', flatten: 'Flattening allowance', maxLength: 'Max length for transport (0 = no limit)', shopMargin: 'Allowance at each shop-cut end', roughPlaning: 'Rough wood: lost to planing', roughEdge: 'Rough wood: lost to jointing edges' };
+const labels = { kerf: 'Saw kerf', trim: 'Trim per board end', joint: 'Extra width per glued strip', flatten: 'Flattening allowance', maxLength: 'Max length for transport (0 = no limit)', shopMargin: 'Allowance at each shop-cut end', roughPlaning: 'Rough wood: lost to planing', roughEdge: 'Rough wood: lost to jointing edges', layerMargin: 'Laminated layers: extra length and width' };
 const VAT_RATE = 0.21;
 const euro = (n: number) => n.toLocaleString('nl-BE', { style: 'currency', currency: 'EUR' });
 const euroExcludingVat = (n: number) => euro(n / (1 + VAT_RATE));
@@ -42,7 +42,7 @@ export default function App() {
     setState({ ...state, parts: parts.map((p, j) => j === i ? { ...p, ...patch } : p) });
   // Lengths of the sections the shop hands over, in order along the plank
   const sections = (b: Result['boards'][number]) => [...b.cuts, b.length].map((end, i) => end - (i ? b.cuts[i - 1] + settings.kerf : 0));
-  const valid = parts.length > 0 && parts.every(p => p.length > 0 && p.width > 0 && p.thickness > 0 && p.qty > 0);
+  const valid = parts.length > 0 && parts.every(p => p.length > 0 && p.width > 0 && p.thickness > 0 && p.qty > 0 && (p.layers ?? 1) > 0);
 
   const [error, setError] = useState('');
   const [bodies, setBodies] = useState<Body[]>([]);
@@ -163,7 +163,7 @@ export default function App() {
           </div></CardHeader>
           <CardContent>
             <Table className="max-md:block">
-              <thead className="max-md:hidden"><TableRow><TableHead>Name</TableHead><TableHead>Length</TableHead><TableHead>Width</TableHead><TableHead>Thickness</TableHead><TableHead>Qty</TableHead><TableHead /></TableRow></thead>
+              <thead className="max-md:hidden"><TableRow><TableHead>Name</TableHead><TableHead>Length</TableHead><TableHead>Width</TableHead><TableHead>Thickness</TableHead><TableHead>Qty</TableHead><TableHead>Layers</TableHead><TableHead /></TableRow></thead>
               <tbody className="max-md:block">{parts.map((p, i) => <TableRow key={i} className={cn('max-md:grid max-md:grid-cols-4 max-md:py-2', selected !== undefined && bodies.length > 0 && p.body === selected && 'bg-primary/15')}
                 onClick={() => setSelected(p.body)} onFocus={() => setSelected(p.body)}>
                 <TableCell className="max-md:col-span-4"><Input className="md:min-w-36" aria-label="Name" value={p.name} onChange={e => edit(i, { name: e.target.value })} />
@@ -171,7 +171,12 @@ export default function App() {
                 {(['length', 'width', 'thickness', 'qty'] as const).map(f => <TableCell key={f}>
                   <span className="block text-xs capitalize text-muted-foreground md:hidden" aria-hidden="true">{f === 'thickness' ? 'Thick' : f}</span>
                   <Input className="tabular-nums max-md:px-2 md:w-20" aria-label={f} type="number" min="1" value={p[f] || ''} onChange={e => edit(i, { [f]: Math.floor(+e.target.value) })} /></TableCell>)}
-                <TableCell className="whitespace-nowrap max-md:col-span-4 max-md:text-right">
+                <TableCell>
+                  <span className="block text-xs text-muted-foreground md:hidden" aria-hidden="true">Layers</span>
+                  <Input className="tabular-nums max-md:px-2 md:w-20" aria-label="Layers" type="number" min="1" value={p.layers === 0 ? '' : p.layers ?? 1}
+                    onChange={e => edit(i, { layers: Math.floor(+e.target.value) })} />
+                </TableCell>
+                <TableCell className="whitespace-nowrap max-md:col-span-3 max-md:text-right">
                   <Button variant="ghost" size="sm" title="Swap length and width (rotates the grain)" aria-label={`Swap length and width of ${p.name}`}
                     onClick={() => edit(i, { length: p.width, width: p.length })}>⇄ Swap</Button>
                   <Button variant="ghost" size="sm" onClick={() => setState({ ...state, parts: parts.filter((_, j) => j !== i) })}>Remove</Button>

@@ -1,6 +1,6 @@
 import type { Product } from './catalogue';
-export type Part = { name: string; length: number; width: number; thickness: number; qty: number; note?: string; body?: number; file?: string };
-export type Settings = { kerf: number; trim: number; joint: number; flatten: number; maxLength: number; shopMargin: number; roughPlaning: number; roughEdge: number };
+export type Part = { name: string; length: number; width: number; thickness: number; qty: number; note?: string; body?: number; file?: string; layers?: number };
+export type Settings = { kerf: number; trim: number; joint: number; flatten: number; maxLength: number; shopMargin: number; roughPlaning: number; roughEdge: number; layerMargin: number };
 export type Piece = { label: string; l: number; w: number; minT: number; t: number };
 export type Stock = { product: Product; length: number; price: number };
 export type Board = Stock & { placed: (Piece & { x: number; y: number })[]; cuts: number[] };
@@ -28,15 +28,22 @@ const pick = <T,>(a: T[]) => a[Math.floor(random() * a.length)];
 
 function toPieces(parts: Part[], stock: Stock[], s: Settings): Piece[] {
   return parts.flatMap(p => Array.from({ length: p.qty }, (_, i) => {
-    const label = p.qty > 1 ? `${p.name} ${i + 1}` : p.name;
-    const widths = stock.filter(b => thick(b.product, s) >= p.thickness).map(b => wide(b.product, s));
-    const target = widths.length ? pick(widths) : Infinity;
-    if (p.width <= target) return [{ label, l: p.length, w: p.width, minT: p.thickness, t: p.thickness }];
-    // Glued panel: split into strips, with spare for jointing and flattening
-    const n = Math.ceil(p.width / (target - s.joint));
-    const w = Math.ceil(p.width / n) + s.joint;
-    return Array.from({ length: n }, (_, j) =>
-      ({ label: `${label} (${j + 1}/${n})`, l: p.length, w, minT: p.thickness + s.flatten, t: p.thickness }));
+    const name = p.qty > 1 ? `${p.name} ${i + 1}` : p.name;
+    // A laminated part is cut as thinner layers, oversized so they can be trimmed after gluing
+    const layers = p.layers ?? 1;
+    const extra = layers > 1 ? s.layerMargin : 0;
+    const length = p.length + extra, width = p.width + extra, t = p.thickness / layers;
+    const glued = (p.thickness + s.flatten) / layers; // stock needed when faces get flattened after glue-up
+    return Array.from({ length: layers }, (_, layer) => {
+      const label = layers > 1 ? `${name} layer ${layer + 1}/${layers}` : name;
+      const widths = stock.filter(b => thick(b.product, s) >= t).map(b => wide(b.product, s));
+      const target = widths.length ? pick(widths) : Infinity;
+      if (width <= target) return [{ label, l: length, w: width, minT: layers > 1 ? glued : t, t }];
+      // Glued panel: split into strips, with spare for jointing
+      const n = Math.ceil(width / (target - s.joint));
+      const w = Math.ceil(width / n) + s.joint;
+      return Array.from({ length: n }, (_, j) => ({ label: `${label} (${j + 1}/${n})`, l: length, w, minT: glued, t }));
+    }).flat();
   }).flat());
 }
 
