@@ -52,7 +52,32 @@ async function product(species, url) {
   return { ...base, lengths: [...lengths].map(([length, price]) => ({ length, price })) };
 }
 
+// Shopify shop: every product has a JSON version with its variants (prices in cents)
+const shopify = { walnut: ['https://blackwalnut.shop/products/amerikaans-noten-prime-90-40-ruw'] };
+
+async function variants(species, url) {
+  const res = await fetch(`${url}.js`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const sizes = new Map();
+  for (const v of (await res.json()).variants) {
+    const m = v.title.match(/(\d+)\s*cm \/ (\d+)\s*cm \/ (\d+)\s*mm/);
+    if (!m) throw new Error(`unexpected variant "${v.title}"`);
+    if (!v.available) { console.log('sold out', v.title); continue; }
+    const [length, width, thickness] = [m[1] * 10, m[2] * 10, +m[3]];
+    const key = `${thickness}x${width}`;
+    if (!sizes.has(key)) sizes.set(key, { species, supplier: 'blackwalnut.shop', rough: true, thickness, width, url, lengths: [] });
+    sizes.get(key).lengths.push({ length, price: v.price / 100 });
+  }
+  return [...sizes.values()];
+}
+
 const products = [], errors = [];
+for (const [species, urls] of Object.entries(shopify)) {
+  for (const url of urls) {
+    try { products.push(...await variants(species, url)); console.log('ok', url); }
+    catch (e) { errors.push(`${url}: ${e.message}`); }
+  }
+}
 for (const [species, url] of Object.entries(categories)) {
   try {
     for (const link of await productLinks(url)) {

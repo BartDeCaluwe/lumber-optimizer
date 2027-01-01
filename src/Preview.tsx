@@ -76,5 +76,5 @@ export default function Preview({ bodies, selected, onSelect }: { bodies: Body[]
     host.current?.querySelector('canvas')?.dispatchEvent(new Event('redraw'));
   }, [selected, bodies]);
 
-  return <div ref={host} className="h-80 overflow-hidden touch-none [&_canvas]:block" />;
+  return <div ref={host} className="h-64 md:h-80 overflow-hidden touch-none [&_canvas]:block" />;
 }
